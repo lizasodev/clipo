@@ -1,0 +1,25 @@
+pkgname=clipo
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Clipboard history (text and images) that survives reboots'
+arch=('x86_64' 'aarch64')
+license=('MIT')
+depends=('wl-clipboard' 'systemd' 'libxkbcommon' 'wayland' 'vulkan-icd-loader')
+makedepends=('cargo')
+options=('!lto')
+source=()
+sha256sums=()
+
+build() {
+  cd "$startdir/.."
+  cargo build --release --locked
+}
+
+package() {
+  cd "$startdir/.."
+  install -Dm755 target/release/clipo "$pkgdir/usr/bin/clipo"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$startdir/clipo.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/clipo.svg"
+  install -Dm644 "$startdir/clipo.desktop" "$pkgdir/usr/share/applications/clipo.desktop"
+  install -Dm644 "$startdir/clipo.service" "$pkgdir/usr/lib/systemd/user/clipo.service"
+}

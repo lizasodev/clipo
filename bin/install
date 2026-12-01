@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+(cd "$ROOT/pkgbuild" && makepkg -fsi "$@")
+
+# The watcher service is what keeps history across reboots: start it now and on every login.
+systemctl --user daemon-reload
+systemctl --user enable --now clipo.service

@@ -1,0 +1,39 @@
+#!/bin/sh
+set -eu
+
+if [ "$(id -u)" -eq 0 ]; then
+    echo "Run this installer as your desktop user." >&2
+    exit 1
+fi
+
+for cmd in cargo wl-copy wl-paste systemctl; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "Missing required command: $cmd" >&2
+        exit 1
+    fi
+done
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+data_dir=${XDG_DATA_HOME:-"$HOME/.local/share"}
+config_dir=${XDG_CONFIG_HOME:-"$HOME/.config"}
+binary="$HOME/.local/bin/clipo"
+
+cd "$root"
+cargo build --release --locked --target-dir "$root/target"
+install -Dm755 target/release/clipo "$binary"
+install -Dm644 pkgbuild/clipo.svg "$data_dir/icons/hicolor/scalable/apps/clipo.svg"
+install -Dm644 LICENSE "$data_dir/licenses/clipo/LICENSE"
+
+# Quote the executable path for the desktop-entry Exec syntax.
+desktop_path=$(printf '%s' "$binary" | sed 's/[%]/%%/g; s/[\\"$`]/\\&/g; s/\\/\\\\/g')
+{
+    sed '/^Exec=/d' pkgbuild/clipo.desktop
+    printf 'Exec="%s"\n' "$desktop_path"
+} | install -Dm644 /dev/stdin "$data_dir/applications/clipo.desktop"
+sed 's|^ExecStart=.*|ExecStart=%h/.local/bin/clipo daemon|' pkgbuild/clipo.service \
+    | install -Dm644 /dev/stdin "$config_dir/systemd/user/clipo.service"
+
+systemctl --user daemon-reload
+systemctl --user enable clipo.service
+systemctl --user restart clipo.service
+printf 'Clipo installed. Open it from your application launcher or run %s.\n' "$binary"

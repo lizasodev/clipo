@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Clipo
+Name[es]=Clipo
+Comment=Clipboard history that survives reboots
+Comment[es]=Historial del portapapeles que sobrevive a reinicios
+Exec=clipo
+Icon=clipo
+Terminal=false
+Categories=Utility;
+StartupWMClass=clipo
